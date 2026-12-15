@@ -1,2 +1,0 @@
-# guesswhat
-Guess What?
