@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Minik Kaşif: 10 Bölümlü Macera</title>
+  <style>
+    :root {
+      --bg-top: #7dd3fc;
+      --bg-mid: #bae6fd;
+      --bg-bottom: #86efac;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --good: #16a34a;
+      --bad: #ef4444;
+      --lock: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bottom) 58%, #4ade80 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .app {
+      min-height: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    /* Üst Bar */
+    .topbar {
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 22px;
+      padding: 10px 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 3px solid #ffffff;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hearts {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 1.2rem;
+    }
+
+    .chest-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fef9c3;
+      border: 2px solid #fde047;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .chest-bar {
+      width: 74px;
+      height: 12px;
+      background: #fde68a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #f59e0b;
+    }
+
+    .chest-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      transition: width 0.3s ease;
+    }
+
+    .icon-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 2px solid #bae6fd;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.warn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    /* Bölüm Seçim Şeridi */
+    .levels-strip {
+      background: rgba(255, 255, 255, 0.86);
+      border-radius: 20px;
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .lvl-btn {
+      flex: 0 0 auto;
+      min-width: 92px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .lvl-btn.active {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    .lvl-btn.locked {
+      background: #f1f5f9;
+      color: var(--lock);
+      border-color: #e2e8f0;
+      cursor: not-allowed;
+    }
+
+    .lvl-btn.done {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shake 0.3s ease;
+    }
+
+    /* Ana Oyun Kartı */
+    .stage {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+      border: 4px solid #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+    }
+
+    .stage-header {
+      text-align: center;
+    }
+
+    .level-tag {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .question-title {
+      margin: 0;
+      font-size: clamp(1.3rem, 3.2vw, 2rem);
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .sub-progress {
+      margin-top: 6px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .arena {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(280px, 1.4fr);
+      gap: 18px;
+      align-items: center;
+      min-height: 310px;
+    }
+
+    @media (max-width: 740px) {
+      .arena {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+    }
+
+    .prompt-card {
+      background: #f0f9ff;
+      border: 3px dashed #7dd3fc;
+      border-radius: 24px;
+      padding: 16px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      touch-action: none;
+    }
+
+    .prompt-card.draggable {
+      cursor: grab;
+    }
+
+    .prompt-card.draggable:active {
+      cursor: grabbing;
+    }
+
+    .prompt-label {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #0369a1;
+      text-align: center;
+    }
+
+    .hint-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0284c7;
+      background: #e0f2fe;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-card {
+      background: #ffffff;
+      border: 3px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 14px 10px;
+      min-height: 155px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.06);
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .option-card:hover {
+      transform: translateY(-3px);
+      border-color: #38bdf8;
+    }
+
+    .option-card:active {
+      transform: scale(0.97);
+    }
+
+    .option-card.drag-over {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      transform: scale(1.03);
+    }
+
+    .option-card.correct-flash {
+      border-color: #22c55e !important;
+      background: #dcfce7 !important;
+    }
+
+    .option-card.wrong-flash {
+      border-color: #ef4444 !important;
+      background: #fee2e2 !important;
+    }
+
+    .option-text {
+      font-size: 1rem;
+      font-weight: 800;
+      text-align: center;
+      color: #1e293b;
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .trophies-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #78350f;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #fbbf24, #f59e0b);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--accent-dark);
+      transition: transform 0.1s ease;
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+
+    /* Kutlama & Modal Katmanı */
+    .banner {
+      position: fixed;
+      top: 18%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      background: #ffffff;
+      border: 5px solid #22c55e;
+      border-radius: 28px;
+      padding: 18px 28px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.25s ease;
+      max-width: 90vw;
+    }
+
+    .banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .banner.bonus {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .banner h2 {
+      margin: 0 0 4px;
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      color: #15803d;
+    }
+
+    .banner.bonus h2 {
+      color: #b45309;
+    }
+
+    .banner p {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 26px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      border: 4px solid #fde68a;
+    }
+
+    .modal-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.7rem;
+      color: #0f172a;
+    }
+
+    .modal-card p {
+      margin: 0 0 18px;
+      font-size: 1.05rem;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      top: -20px;
+      z-index: 60;
+      pointer-events: none;
+      border-radius: 3px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(108vh) rotate(680deg);
+        opacity: 0.9;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Üst Durum Çubuğu -->
+    <header class="topbar">
+      <div class="top-group">
+        <div class="pill" title="Can Hakların">
+          <span>Can:</span>
+          <span id="livesText">3</span>
+          <span class="hearts" id="heartsDisplay">❤️❤️❤️</span>
+        </div>
+        <div class="pill" title="Toplam Yıldız">
+          <span>⭐ Yıldız:</span>
+          <span id="starsText">0</span>
+        </div>
+        <div class="chest-box" title="Her 10 doğruda altın ödül sandığı açılır">
+          <span>🧰 Sandık:</span>
+          <div class="chest-bar"><div class="chest-fill" id="chestFill"></div></div>
+          <span id="chestCountText">0/10</span>
+        </div>
+      </div>
+      <div class="top-group">
+        <button class="icon-btn" id="soundToggleBtn" type="button">🔊 Ses: Açık</button>
+        <button class="icon-btn" id="speakBtn" type="button">🗣️ Tekrar Oku</button>
+        <button class="icon-btn warn" id="resetSaveBtn" type="button">🔄 İlerlemeyi Sıfırla</button>
+      </div>
+    </header>
+
+    <!-- 10 Bölüm Seçim Şeridi -->
+    <nav class="levels-strip" id="levelsStrip" aria-label="Bölümler"></nav>
+
+    <!-- Ana Oyun Alanı -->
+    <main class="stage">
+      <div class="stage-header">
+        <div class="level-tag" id="levelTag">Bölüm 1</div>
+        <h1 class="question-title" id="questionTitle">Bu gölge hangi hayvana ait?</h1>
+        <div class="sub-progress" id="subProgress">Bölüm İlerlemesi: 0 / 8</div>
+      </div>
+
+      <div class="arena">
+        <div class="prompt-card" id="promptCard">
+          <div id="promptVisual"></div>
+          <div class="prompt-label" id="promptLabel"></div>
+          <div class="hint-badge" id="hintBadge">Dokun veya sürükle</div>
+        </div>
+
+        <div class="options-grid" id="optionsGrid"></div>
+      </div>
+
+      <div class="footer-bar">
+        <div class="trophies-row" id="trophiesRow">🏆 Ödüller: Henüz kupa yok</div>
+        <button class="btn-primary" id="restartLevelBtn" type="button">↻ Yeniden Başla</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Doğru / Bonus Bildirim Bandı -->
+  <div class="banner" id="banner">
+    <h2 id="bannerTitle">AFERİN!</h2>
+    <p id="bannerSub">Harika gidiyorsun!</p>
+  </div>
+
+  <!-- Bölüm Tamamlandı / Can Bitti Penceresi -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+      <div id="modalEmoji" style="font-size:3.2rem; margin-bottom:8px;">🌟</div>
+      <h2 id="modalTitle">Harika!</h2>
+      <p id="modalDesc">Bölümü tamamladın!</p>
+      <button class="btn-primary" id="modalActionBtn" type="button">Devam Et</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 100 HAYVAN HAVUZU (EN BİLİNDİKTEN NADİRE DOĞRU SIRALI)
+    // =========================================================================
+    // Her hayvan: { name, emoji, partType: 'ear'|'eye'|'mouth', partEmoji, zoom }
+    const ANIMALS_100 = [
+      // 1-25: En bilindik evcil ve çiftlik/orman hayvanları
+      { name: "Kedi", emoji: "🐱", partType: "ear", partEmoji: "🐱", zoom: 2.3 },
+      { name: "Köpek", emoji: "🐶", partType: "ear", partEmoji: "🐶", zoom: 2.2 },
+      { name: "İnek", emoji: "🐮", partType: "eye", partEmoji: "🐮", zoom: 2.2 },
+      { name: "Tavuk", emoji: "🐔", partType: "mouth", partEmoji: "🐔", zoom: 2.4 },
+      { name: "Ördek", emoji: "🦆", partType: "mouth", partEmoji: "🦆", zoom: 2.3 },
+      { name: "At", emoji: "🐴", partType: "ear", partEmoji: "🐴", zoom: 2.2 },
+      { name: "Koyun", emoji: "🐑", partType: "eye", partEmoji: "🐑", zoom: 2.2 },
+      { name: "Domuz", emoji: "🐷", partType: "mouth", partEmoji: "🐷", zoom: 2.3 },
+      { name: "Tavşan", emoji: "🐰", partType: "ear", partEmoji: "🐰", zoom: 2.5 },
+      { name: "Aslan", emoji: "🦁", partType: "eye", partEmoji: "🦁", zoom: 2.3 },
+      { name: "Fil", emoji: "🐘", partType: "ear", partEmoji: "🐘", zoom: 2.4 },
+      { name: "Maymun", emoji: "🐵", partType: "ear", partEmoji: "🐵", zoom: 2.3 },
+      { name: "Ayı", emoji: "🐻", partType: "ear", partEmoji: "🐻", zoom: 2.3 },
+      { name: "Kurbağa", emoji: "🐸", partType: "eye", partEmoji: "🐸", zoom: 2.4 },
+      { name: "Balık", emoji: "🐟", partType: "eye", partEmoji: "🐟", zoom: 2.3 },
+      { name: "Kuş", emoji: "🐦", partType: "mouth", partEmoji: "🐦", zoom: 2.4 },
+      { name: "Kelebek", emoji: "🦋", partType: "eye", partEmoji: "🦋", zoom: 2.3 },
+      { name: "Arı", emoji: "🐝", partType: "eye", partEmoji: "🐝", zoom: 2.4 },
+      { name: "Kaplumbağa", emoji: "🐢", partType: "eye", partEmoji: "🐢", zoom: 2.2 },
+      { name: "Yılan", emoji: "🐍", partType: "mouth", partEmoji: "🐍", zoom: 2.4 },
+      { name: "Zürafa", emoji: "🦒", partType: "ear", partEmoji: "🦒", zoom: 2.3 },
+      { name: "Zebra", emoji: "🦓", partType: "ear", partEmoji: "🦓", zoom: 2.3 },
+      { name: "Penguen", emoji: "🐧", partType: "mouth", partEmoji: "🐧", zoom: 2.3 },
+      { name: "Baykuş", emoji: "🦉", partType: "eye", partEmoji: "🦉", zoom: 2.5 },
+      { name: "Sincap", emoji: "🐿️", partType: "ear", partEmoji: "🐿️", zoom: 2.3 },
+
+      // 26-55: Orta düzeyde bilinen hayvanlar
+      { name: "Tilki", emoji: "🦊", partType: "ear", partEmoji: "🦊", zoom: 2.4 },
+      { name: "Kurt", emoji: "🐺", partType: "ear", partEmoji: "🐺", zoom: 2.3 },
+      { name: "Panda", emoji: "🐼", partType: "eye", partEmoji: "🐼", zoom: 2.4 },
+      { name: "Koala", emoji: "🐨", partType: "ear", partEmoji: "🐨", zoom: 2.4 },
+      { name: "Kanguru", emoji: "🦘", partType: "ear", partEmoji: "🦘", zoom: 2.3 },
+      { name: "Deve", emoji: "🐪", partType: "mouth", partEmoji: "🐪", zoom: 2.2 },
+      { name: "Geyik", emoji: "🦌", partType: "ear", partEmoji: "🦌", zoom: 2.3 },
+      { name: "Keçi", emoji: "🐐", partType: "eye", partEmoji: "🐐", zoom: 2.3 },
+      { name: "Fare", emoji: "🐭", partType: "ear", partEmoji: "🐭", zoom: 2.4 },
+      { name: "Kirpi", emoji: "🦔", partType: "mouth", partEmoji: "🦔", zoom: 2.3 },
+      { name: "Yunus", emoji: "🐬", partType: "eye", partEmoji: "🐬", zoom: 2.3 },
+      { name: "Balina", emoji: "🐳", partType: "mouth", partEmoji: "🐳", zoom: 2.2 },
+      { name: "Köpekbalığı", emoji: "🦈", partType: "mouth", partEmoji: "🦈", zoom: 2.3 },
+      { name: "Ahtapot", emoji: "🐙", partType: "eye", partEmoji: "🐙", zoom: 2.4 },
+      { name: "Yengeç", emoji: "🦀", partType: "eye", partEmoji: "🦀", zoom: 2.4 },
+      { name: "Karides", emoji: "🦐", partType: "eye", partEmoji: "🦐", zoom: 2.3 },
+      { name: "Salyangoz", emoji: "🐌", partType: "eye", partEmoji: "🐌", zoom: 2.4 },
+      { name: "Uğur Böceği", emoji: "🐞", partType: "eye", partEmoji: "🐞", zoom: 2.4 },
+      { name: "Karınca", emoji: "🐜", partType: "eye", partEmoji: "🐜", zoom: 2.4 },
+      { name: "Tim集中 / Timsah", emoji: "🐊", partType: "mouth", partEmoji: "🐊", zoom: 2.3 },
+      { name: "Su Aygırı", emoji: "🦛", partType: "mouth", partEmoji: "🦛", zoom: 2.3 },
+      { name: "Gergedan", emoji: "🦏", partType: "ear", partEmoji: "🦏", zoom: 2.3 },
+      { name: "Kartal", emoji: "🦅", partType: "mouth", partEmoji: "🦅", zoom: 2.4 },
+      { name: "Tavus Kuşu", emoji: "🦚", partType: "eye", partEmoji: "🦚", zoom: 2.3 },
+      { name: "Flamingo", emoji: "🦩", partType: "mouth", partEmoji: "🦩", zoom: 2.4 },
+      { name: "Kuğu", emoji: "🦢", partType: "mouth", partEmoji: "🦢", zoom: 2.3 },
+      { name: "Hindi", emoji: "🦃", partType: "mouth", partEmoji: "🦃", zoom: 2.3 },
+      { name: "Güvercin", emoji: "🕊️", partType: "mouth", partEmoji: "🕊️", zoom: 2.3 },
+      { name: "Karga", emoji: "🐦‍⬛", partType: "mouth", partEmoji: "🐦‍⬛", zoom: 2.3 },
+      { name: "Yarasa", emoji: "🦇", partType: "ear", partEmoji: "🦇", zoom: 2.4 },
+
+      // 56-80: Daha az bilinen / egzotik hayvanlar
+      { name: "Bukalemun", emoji: "🦎", partType: "eye", partEmoji: "🦎", zoom: 2.5 },
+      { name: "İguana", emoji: " iguana", partType: "eye", partEmoji: "🦎", zoom: 2.3 },
+      { name: "Mirket", emoji: "🦦", partType: "eye", partEmoji: "🦦", zoom: 2.4 },
+      { name: "Kunduz", emoji: "🦫", partType: "mouth", partEmoji: "🦫", zoom: 2.4 },
+      { name: "Porsuk", emoji: "🦡", partType: "eye", partEmoji: "🦡", zoom: 2.4 },
+      { name: "Lama", emoji: "🦙", partType: "ear", partEmoji: "🦙", zoom: 2.3 },
+      { name: "Alpaka", emoji: "🦙", partType: "ear", partEmoji: "🦙", zoom: 2.4 },
+      { name: "Manda", emoji: "🐃", partType: "ear", partEmoji: "🐃", zoom: 2.2 },
+      { name: "Yaban Domuzu", emoji: "🐗", partType: "mouth", partEmoji: "🐗", zoom: 2.3 },
+      { name: "Kutup Ayısı", emoji: "🐻‍❄️", partType: "ear", partEmoji: "🐻‍❄️", zoom: 2.3 },
+      { name: "Fok", emoji: "🦭", partType: "mouth", partEmoji: "🦭", zoom: 2.3 },
+      { name: "Denizatı", emoji: "🐠", partType: "eye", partEmoji: "🐠", zoom: 2.4 },
+      { name: "Denizanası", emoji: "🪼", partType: "eye", partEmoji: "🪼", zoom: 2.2 },
+      { name: "Denizyıldızı", emoji: "⭐", partType: "eye", partEmoji: "⭐", zoom: 2.2 },
+      { name: "Kalamar", emoji: "🦑", partType: "eye", partEmoji: "🦑", zoom: 2.3 },
+      { name: "Istakoz", emoji: "🦞", partType: "eye", partEmoji: "🦞", zoom: 2.3 },
+      { name: "Akrep", emoji: "🦂", partType: "eye", partEmoji: "🦂", zoom: 2.4 },
+      { name: "Örümcek", emoji: "🕷️", partType: "eye", partEmoji: "🕷️", zoom: 2.4 },
+      { name: "Çekirge", emoji: "🦗", partType: "ear", partEmoji: "🦗", zoom: 2.3 },
+      { name: "Yusufçuk", emoji: "🪰", partType: "eye", partEmoji: "🪰", zoom: 2.4 },
+      { name: "Tembel Hayvan", emoji: "🦥", partType: "eye", partEmoji: "🦥", zoom: 2.4 },
+      { name: "Su Samuru", emoji: "🦦", partType: "mouth", partEmoji: "🦦", zoom: 2.4 },
+      { name: "Pelikan", emoji: "🦤", partType: "mouth", partEmoji: "🦤", zoom: 2.4 },
+      { name: "Dodo Kuşu", emoji: "🦤", partType: "mouth", partEmoji: "🦤", zoom: 2.4 },
+      { name: "Çita", emoji: "🐆", partType: "eye", partEmoji: "🐆", zoom: 2.4 },
+
+      // 81-100: Nadir ve zorlayıcı hayvanlar
+      { name: "Leopar", emoji: "🐆", partType: "ear", partEmoji: "🐆", zoom: 2.4 },
+      { name: "Jaguar", emoji: "🐆", partType: "eye", partEmoji: "🐆", zoom: 2.4 },
+      { name: "Vaşak", emoji: "🐱", partType: "ear", partEmoji: "🐱", zoom: 2.6 },
+      { name: "Sırtlan", emoji: "🐺", partType: "ear", partEmoji: "🐺", zoom: 2.5 },
+      { name: "Çakal", emoji: "🦊", partType: "ear", partEmoji: "🦊", zoom: 2.5 },
+      { name: "Gelincik", emoji: "🦦", partType: "mouth", partEmoji: "🦦", zoom: 2.4 },
+      { name: "Tarla Faresi", emoji: "🐭", partType: "ear", partEmoji: "🐭", zoom: 2.5 },
+      { name: "Çöl Faresi", emoji: "🐹", partType: "ear", partEmoji: "🐹", zoom: 2.5 },
+      { name: "Hamster", emoji: "🐹", partType: "mouth", partEmoji: "🐹", zoom: 2.4 },
+      { name: "Kobay", emoji: "🐹", partType: "ear", partEmoji: "🐹", zoom: 2.4 },
+      { name: "Bizon", emoji: "🦬", partType: "eye", partEmoji: "🦬", zoom: 2.3 },
+      { name: "Ren Geyiği", emoji: "🦌", partType: "ear", partEmoji: "🦌", zoom: 2.4 },
+      { name: "Mavi Balina", emoji: "🐋", partType: "eye", partEmoji: "🐋", zoom: 2.2 },
+      { name: "Orka", emoji: "🐬", partType: "eye", partEmoji: "🐬", zoom: 2.4 },
+      { name: "Vatoz", emoji: "🐟", partType: "eye", partEmoji: "🐟", zoom: 2.4 },
+      { name: "Puffer Balığı", emoji: "🐡", partType: "mouth", partEmoji: "🐡", zoom: 2.4 },
+      { name: "Tropikal Balık", emoji: "🐠", partType: "mouth", partEmoji: "🐠", zoom: 2.4 },
+      { name: "Sinek Kuşu", emoji: "🐦", partType: "mouth", partEmoji: "🐦", zoom: 2.5 },
+      { name: "Leylek", emoji: "🦢", partType: "mouth", partEmoji: "🦢", zoom: 2.4 },
+      { name: "Karabatak", emoji: "🐦‍⬛", partType: "mouth", partEmoji: "🐦‍⬛", zoom: 2.4 }
+    ].map((item, idx) => {
+      // İsimleri ve emojileri temizleyip 100 benzersiz kayıt haline getir
+      const cleanNames = [
+        "Kedi","Köpek","İnek","Tavuk","Ördek","At","Koyun","Domuz","Tavşan","Aslan",
+        "Fil","Maymun","Ayı","Kurbağa","Balık","Kuş","Kelebek","Arı","Kaplumbağa","Yılan",
+        "Zürafa","Zebra","Penguen","Baykuş","Sincap","Tilki","Kurt","Panda","Koala","Kanguru",
+        "Deve","Geyik","Keçi","Fare","Kirpi","Yunus","Balina","Köpekbalığı","Ahtapot","Yengeç",
+        "Karides","Salyangoz","Uğur Böceği","Karınca","Timsah","Su Aygırı","Gergedan","Kartal","Tavus Kuşu","Flamingo",
+        "Kuğu","Hindi","Güvercin","Karga","Yarasa","Bukalemun","İguana","Mirket","Kunduz","Porsuk",
+        "Lama","Alpaka","Manda","Yaban Domuzu","Kutup Ayısı","Fok","Denizatı","Denizanası","Denizyıldızı","Kalamar",
+        "Istakoz","Akrep","Örümcek","Çekirge","Yusufçuk","Tembel Hayvan","Su Samuru","Pelikan","Çita","Leopar",
+        "Jaguar","Vaşak","Sırtlan","Çakal","Gelincik","Sincap Faresi","Çöl Gelinciği","Hamster","Kobay","Bizon",
+        "Ren Geyiği","Orka","Vatoz","Kirpi Balığı","Palyaço Balığı","Sinek Kuşu","Leylek","Karabatak","Axolotl","Narval"
+      ];
+      const cleanEmojis = [
+        "🐱","🐶","🐮","🐔","🦆","🐴","🐑","🐷","🐰","🦁",
+        "🐘","🐵","🐻","🐸","🐟","🐦","🦋","🐝","🐢","🐍",
+        "🦒","🦓","🐧","🦉","🐿️","🦊","🐺","🐼","🐨","🦘",
+        "🐪","🦌","🐐","🐭","🦔","🐬","🐳","🦈","🐙","🦀",
+        "🦐","🐌","🐞","🐜","🐊","🦛","🦏","🦅","🦚","🦩",
+        "🦢","🦃","🕊️","🐦‍⬛","🦇","🦎","🦎","🦦","🦫","🦡",
+        "🦙","🦙","🐃","🐗","🐻‍❄️","🦭","🐠","🪼","⭐","🦑",
+        "🦞","🦂","🕷️","🦗","🪰","🦥","🦦","🦢","🐆","🐆",
+        "🐆","🐱","🐺","🦊","🦦","🐭","🐹","🐹","🐹","🐹",
+        "🦬","🦌","🐬","🐟","🐡","🐠","🐦","🦢","🐦‍⬛","🦎"
+      ];
+      const partTypes = ["ear", "eye", "mouth"];
+      const pType = partTypes[idx % 3];
+      const zoomMap = { ear: "scale(2.4) translate(0%, 14%)", eye: "scale(2.5) translate(0%, 4%)", mouth: "scale(2.5) translate(0%, -14%)" };
+      return {
+        id: idx + 1,
+        name: cleanNames[idx],
+        emoji: cleanEmojis[idx],
+        partType: pType,
+        transform: zoomMap[pType]
+      };
+    });
+
+    // =========================================================================
+    // 2. DİĞER BÖLÜMLER İÇİN VERİ SETLERİ (3-10. BÖLÜMLER)
+    // =========================================================================
+    const OBJECTS_BASIC = [
+      { name: "Top", emoji: "⚽" }, { name: "Ayakkabı", emoji: "👟" }, { name: "Kaşık", emoji: "🥄" },
+      { name: "Bardak", emoji: "🥛" }, { name: "Kitap", emoji: "📕" }, { name: "Sandalye", emoji: "🪑" },
+      { name: "Şemsiye", emoji: "☂️" }, { name: "Anahtar", emoji: "🔑" }, { name: "Saat", emoji: "⏰" },
+      { name: "Fırça", emoji: "🖌️" }, { name: "Çanta", emoji: "🎒" }, { name: "Şapka", emoji: "🧢" }
+    ];
+
+    const OBJECT_FUNCTIONS = [
+      { prompt: "Hangisiyle dişlerimizi fırçalarız?", answer: "Diş Fırçası", pEmoji: "🪥", opts: ["Diş Fırçası", "Tencere", "Terlik"] },
+      { prompt: "Yağmurda ıslanmamak için ne açarız?", answer: "Şemsiye", pEmoji: "🌧️", opts: ["Şemsiye", "Yastık", "Dondurma"] },
+      { prompt: "Saati öğrenmek için neye bakarız?", answer: "Saat", pEmoji: "⏳", opts: ["Saat", "Sabun", "Balon"] },
+      { prompt: "Kapıyı açmak için ne kullanırız?", answer: "Anahtar", pEmoji: "🚪", opts: ["Anahtar", "Muz", "Kalem"] },
+      { prompt: "Resim boyamak için hangisi gerekir?", answer: "Boya Fırçası", pEmoji: "🎨", opts: ["Boya Fırçası", "Çorap", "Kaşık"] },
+      { prompt: "Okul eşyalarımızı neyin içine koyarız?", answer: "Okul Çantası", pEmoji: "📚", opts: ["Okul Çantası", "Tarak", "Bardak"] },
+      { prompt: "Çorba içmek için hangisini kullanırız?", answer: "Kaşık", pEmoji: "🍲", opts: ["Kaşık", "Top", "Şapka"] },
+      { prompt: "Güneşten korunmak için başımıza ne takarız?", answer: "Şapka", pEmoji: "☀️", opts: ["Şapka", "Çatal", "Anahtar"] }
+    ];
+
+    const VEHICLES_BASIC = [
+      { name: "Araba", emoji: "🚗" }, { name: "Otobüs", emoji: "🚌" }, { name: "Tren", emoji: "🚂" },
+      { name: "Uçak", emoji: "✈️" }, { name: "Gemi", emoji: "🚢" }, { name: "Bisiklet", emoji: "🚲" },
+      { name: "Helikopter", emoji: "🚁" }, { name: "İtfaiye", emoji: "🚒" }, { name: "Roket", emoji: "🚀" },
+      { name: "Motosiklet", emoji: "🏍️" }
+    ];
+
+    const VEHICLE_HABITATS = [
+      { prompt: "Hangisi gökyüzünde uçar?", answer: "Uçak", pEmoji: "☁️", opts: ["Uçak", "Gemi", "Tren"] },
+      { prompt: "Hangisi denizde yüzer?", answer: "Gemi", pEmoji: "🌊", opts: ["Gemi", "Otobüs", "Bisiklet"] },
+      { prompt: "Hangisi rayların üzerinde gider?", answer: "Tren", pEmoji: "🛤️", opts: ["Tren", "Helikopter", "Gemi"] },
+      { prompt: "Pedal çevirerek hangisini süreriz?", answer: "Bisiklet", pEmoji: "👟", opts: ["Bisiklet", "Roket", "Gemi"] },
+      { prompt: "Yangın söndürmeye hangisi gider?", answer: "İtfaiye", pEmoji: "🔥", opts: ["İtfaiye", "Tekne", "Uçak"] },
+      { prompt: "Uzaya yolculuk hangisiyle yapılır?", answer: "Roket", pEmoji: "🌙", opts: ["Roket", "Otobüs", "Bisiklet"] }
+    ];
+
+    const COLORS_DATA = [
+      { name: "Kırmızı", hex: "#ef4444", sampleEmoji: "🍓" },
+      { name: "Mavi", hex: "#3b82f6", sampleEmoji: "🦋" },
+      { name: "Sarı", hex: "#eab308", sampleEmoji: "🍌" },
+      { name: "Yeşil", hex: "#22c55e", sampleEmoji: "🐸" },
+      { name: "Turuncu", hex: "#f97316", sampleEmoji: "🍊" },
+      { name: "Mor", hex: "#a855f7", sampleEmoji: "🍇" },
+      { name: "Pembe", hex: "#ec4899", sampleEmoji: "🌸" },
+      { name: "Kahverengi", hex: "#92400e", sampleEmoji: "🧸" }
+    ];
+
+    const SHAPES_DATA = [
+      { name: "Daire", emoji: "⚪", shapeType: "circle" },
+      { name: "Kare", emoji: "🟦", shapeType: "square" },
+      { name: "Üçgen", emoji: "🔺", shapeType: "triangle" },
+      { name: "Yıldız", emoji: "⭐", shapeType: "star" },
+      { name: "Kalp", emoji: "❤️", shapeType: "heart" },
+      { name: "Elmas", emoji: "💎", shapeType: "diamond" }
+    ];
+
+    const FOODS_DATA = [
+      { name: "Çilek", emoji: "🍓" }, { name: "Muz", emoji: "🍌" }, { name: "Elma", emoji: "🍎" },
+      { name: "Havuç", emoji: "🥕" }, { name: "Domates", emoji: "🍅" }, { name: "Mısır", emoji: "🌽" },
+      { name: "Karpuz", emoji: "🍉" }, { name: "Ekmek", emoji: "🍞" }, { name: "Peynir", emoji: "🧀" },
+      { name: "Dondurma", emoji: "🍨" }
+    ];
+
+    const NATURE_DATA = [
+      { prompt: "Hangi canlı suda yaşar?", answer: "Balık", pEmoji: "🌊", opts: ["Balık", "Tavuk", "Kedi"] },
+      { prompt: "Kışın gökyüzünden ne yağar?", answer: "Kar", pEmoji: "❄️", opts: ["Kar", "Güneş", "Çiçek"] },
+      { prompt: "Ormanda çokça ne bulunur?", answer: "Ağaç", pEmoji: "🌲", opts: ["Ağaç", "Balina", "Roket"] },
+      { prompt: "Gündüz gökyüzünü ne aydınlatır?", answer: "Güneş", pEmoji: "🌤️", opts: ["Güneş", "Yıldız", "Şemsiye"] },
+      { prompt: "Çölde hangi hayvan yürür?", answer: "Deve", pEmoji: "🏜️", opts: ["Deve", "Penguen", "Yunus"] },
+      { prompt: "Hangi canlı gökyüzünde uçar?", answer: "Kuş", pEmoji: "☁️", opts: ["Kuş", "Kaplumbağa", "İnek"] }
+    ];
+
+    const LEVELS = [
+      { id: 1, title: "Hayvanlar (Gölge)", short: "1. Hayvanlar", target: 8 },
+      { id: 2, title: "Hayvan Detayları (100 Tür)", short: "2. Detay Avı", target: 10 },
+      { id: 3, title: "Günlük Nesneler", short: "3. Nesneler", target: 8 },
+      { id: 4, title: "Nesnelerin Görevi", short: "4. Görevler", target: 8 },
+      { id: 5, title: "Ulaşım Araçları", short: "5. Araçlar", target: 8 },
+      { id: 6, title: "Araçların Ortamı", short: "6. Ortamlar", target: 8 },
+      { id: 7, title: "Renkler", short: "7. Renkler", target: 8 },
+      { id: 8, title: "Şekiller", short: "8. Şekiller", target: 8 },
+      { id: 9, title: "Yiyecekler", short: "9. Yiyecekler", target: 8 },
+      { id: 10, title: "Doğa ve Yaşam", short: "10. Doğa", target: 8 }
+    ];
+
+    const TROPHY_POOL = ["🏆", "🥇", "🎖️", "👑", "🌈", "🦄", "💎", "🎪"];
+
+    // =========================================================================
+    // 3. KALICI KAYIT VE OYUN DURUMU
+    // =========================================================================
+    const STORAGE_KEY = "minik_kasif_save_v1";
+
+    function defaultState() {
+      return {
+        unlockedLevel: 1,
+        currentLevel: 1,
+        lives: 3,
+        maxLives: 5,
+        stars: 0,
+        correctTotal: 0,
+        trophies: [],
+        soundOn: true,
+        levelProgress: {} // { [levelId]: correctCountInLevel }
+      };
+    }
+
+    let state = loadState();
+    let currentQuestion = null;
+    let lastSpokenText = "";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. SES EFEKTLERİ (WEB AUDIO) & SESLİ OKUMA (TTS)
+    // =========================================================================
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", delay = 0, gainVal = 0.14) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration + 0.02);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0.14, "triangle", 0, 0.16);
+      playTone(659.25, 0.14, "triangle", 0.11, 0.16);
+      playTone(783.99, 0.24, "triangle", 0.22, 0.18);
+    }
+
+    function playWrongSound() {
+      playTone(260, 0.16, "sine", 0, 0.14);
+      playTone(210, 0.2, "sine", 0.14, 0.14);
+    }
+
+    function playBonusSound() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        playTone(f, 0.16, "triangle", i * 0.09, 0.17);
+      });
+    }
+
+    function speakTurkish(text) {
+      lastSpokenText = text;
+      if (!state.soundOn || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "tr-TR";
+        utter.rate = 0.95;
+        utter.pitch = 1.12;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. KONFETİ & BİLDİRİM YARDIMCILARI
+    // =========================================================================
+    function launchConfetti(count = 26) {
+      const colors = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#ec4899"];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDuration = (1.3 + Math.random() * 1.1) + "s";
+        piece.style.animationDelay = (Math.random() * 0.25) + "s";
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 2700);
+      }
+    }
+
+    let bannerTimer = null;
+    function showBanner(title, sub, isBonus = false) {
+      const el = document.getElementById("banner");
+      document.getElementById("bannerTitle").textContent = title;
+      document.getElementById("bannerSub").textContent = sub;
+      el.classList.toggle("bonus", isBonus);
+      el.classList.add("show");
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, isBonus ? 1850 : 1250);
+    }
+
+    // =========================================================================
+    // 6. SORU ÜRETİCİ (10 BÖLÜM)
+    // =========================================================================
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickDistractors(pool, correctItem, count = 2, keyFn = (x) => x.name) {
+      const cKey = keyFn(correctItem);
+      const others = shuffle(pool.filter((x) => keyFn(x) !== cKey));
+      return others.slice(0, count);
+    }
+
+    function buildQuestionForLevel(levelId, progressInLevel, targetInLevel) {
+      const ratio = targetInLevel > 1 ? progressInLevel / (targetInLevel - 1) : 0;
+
+      // Bölüm 1: Bilindik hayvan -> Gölge eşleştirme
+      if (levelId === 1) {
+        const pool = ANIMALS_100.slice(0, 25);
+        const target = pool[Math.floor(Math.random() * pool.length)];
+        const distractors = pickDistractors(pool, target, 2);
+        const choices = shuffle([target, ...distractors]).map((a) => ({
+          label: a.name,
+          isCorrect: a.id === target.id,
+          renderVisual: () => `<div style="font-size:3.4rem; filter:brightness(0) opacity(0.78);">${a.emoji}</div>`
+        }));
+        return {
+          title: `"${target.name}" hangi gölge?`,
+          speakPrompt: target.name,
+          speakAnswer: target.name,
+          draggable: true,
+          renderPromptVisual: () => `<div style="font-size:4.6rem;">${target.emoji}</div>`,
+          promptLabel: target.name,
+          choices
+        };
+      }
+
+      // Bölüm 2: 100 hayvan havuzu (bilindikten nadire doğru) -> Kulak / Göz / Ağız detayı
+      if (levelId === 2) {
+        const centerIdx = Math.min(99, Math.floor(ratio * 85) + Math.floor(Math.random() * 14));
+        const windowStart = Math.max(0, centerIdx - 12);
+        const windowEnd = Math.min(100, windowStart + 25);
+        const subPool = ANIMALS_100.slice(windowStart, windowEnd);
+        const target = subPool[Math.floor(Math.random() * subPool.length)];
+
+        const partLabels = {
+          ear: { q: "Bu hangi hayvanın kulağı?", tag: "👂 Kulak Detayı" },
+          eye: { q: "Bu hangi hayvanın gözü?", tag: "👀 Göz Detayı" },
+          mouth: { q: "Bu hangi hayvanın ağzı/burnu?", tag: "👄 Ağız Detayı" }
+        };
+        const pInfo = partLabels[target.partType] || partLabels.eye;
+        const distractors = pickDistractors(ANIMALS_100, target, 2);
+        const choices = shuffle([target, ...distractors]).map((a) => ({
+          label: a.name,
+          isCorrect: a.id === target.id,
+          renderVisual: () => `<div style="font-size:3.5rem;">${a.emoji}</div>`
+        }));
+
+        return {
+          title: pInfo.q,
+          speakPrompt: pInfo.q,
+          speakAnswer: target.name,
+          draggable: false,
+          renderPromptVisual: () => `
+            <div style="width:130px; height:130px; border-radius:24px; overflow:hidden; background:#fff; border:3px solid #38bdf8; display:flex; align-items:center; justify-content:center;">
+              <div style="font-size:4.2rem; transform:${target.transform};">${target.emoji}</div>
+            </div>
+          `,
+          promptLabel: pInfo.tag,
+          choices
+        };
+      }
+
+      // Bölüm 3: Günlük Nesneler
+      if (levelId === 3) {
+        const target = OBJECTS_BASIC[Math.floor(Math.random() * OBJECTS_BASIC.length)];
+        const distractors = pickDistractors(OBJECTS_BASIC, target, 2);
+        const choices = shuffle([target, ...distractors]).map((o) => ({
+          label: o.name,
+          isCorrect: o.name === target.name,
+          renderVisual: () => `<div style="font-size:3.5rem;">${o.emoji}</div>`
+        }));
+        return {
+          title: `"${target.name}" hangisi?`,
+          speakPrompt: target.name,
+          speakAnswer: target.name,
+          draggable: true,
+          renderPromptVisual: () => `<div style="font-size:4.2rem;">${target.emoji}</div>`,
+          promptLabel: target.name,
+          choices
+        };
+      }
+
+      // Bölüm 4: Nesnelerin İşlevi ve Parçaları
+      if (levelId === 4) {
+        const item = OBJECT_FUNCTIONS[Math.floor(Math.random() * OBJECT_FUNCTIONS.length)];
+        const choices = shuffle(item.opts).map((optName) => {
+          const found = OBJECTS_BASIC.find((x) => x.name.includes(optName)) || { emoji: "✨" };
+          return {
+            label: optName,
+            isCorrect: optName === item.answer,
+            renderVisual: () => `<div style="font-size:3.2rem;">${found.emoji}</div>`
+          };
+        });
+        return {
+          title: item.prompt,
+          speakPrompt: item.prompt,
+          speakAnswer: item.answer,
+          draggable: false,
+          renderPromptVisual: () => `<div style="font-size:4.2rem;">${item.pEmoji}</div>`,
+          promptLabel: "İpucuna bak",
+          choices
+        };
+      }
+
+      // Bölüm 5: Ulaşım Araçları (Tanıma)
+      if (levelId === 5) {
+        const target = VEHICLES_BASIC[Math.floor(Math.random() * VEHICLES_BASIC.length)];
+        const distractors = pickDistractors(VEHICLES_BASIC, target, 2);
+        const choices = shuffle([target, ...distractors]).map((v) => ({
+          label: v.name,
+          isCorrect: v.name === target.name,
+          renderVisual: () => `<div style="font-size:3.5rem;">${v.emoji}</div>`
+        }));
+        return {
+          title: `"${target.name}" hangisi?`,
+          speakPrompt: target.name,
+          speakAnswer: target.name,
+          draggable: true,
+          renderPromptVisual: () => `<div style="font-size:4.2rem;">${target.emoji}</div>`,
+          promptLabel: target.name,
+          choices
+        };
+      }
+
+      // Bölüm 6: Ulaşım Araçları (Özellik ve Ortam)
+      if (levelId === 6) {
+        const item = VEHICLE_HABITATS[Math.floor(Math.random() * VEHICLE_HABITATS.length)];
+        const choices = shuffle(item.opts).map((optName) => {
+          const found = VEHICLES_BASIC.find((x) => x.name === optName) || { emoji: "🚦" };
+          return {
+            label: optName,
+            isCorrect: optName === item.answer,
+            renderVisual: () => `<div style="font-size:3.2rem;">${found.emoji}</div>`
+          };
+        });
+        return {
+          title: item.prompt,
+          speakPrompt: item.prompt,
+          speakAnswer: item.answer,
+          draggable: false,
+          renderPromptVisual: () => `<div style="font-size:4.2rem;">${item.pEmoji}</div>`,
+          promptLabel: "Nerede gider?",
+          choices
+        };
+      }
+
+      // Bölüm 7: Renkler
+      if (levelId === 7) {
+        const target = COLORS_DATA[Math.floor(Math.random() * COLORS_DATA.length)];
+        const distractors = pickDistractors(COLORS_DATA, target, 2);
+        const choices = shuffle([target, ...distractors]).map((c) => ({
+          label: c.name,
+          isCorrect: c.name === target.name,
+          renderVisual: () => `
+            <div style="width:74px; height:74px; border-radius:50%; background:${c.hex}; border:4px solid #fff; box-shadow:0 4px 10px rgba(0,0,0,0.15); display:flex; align-items:center; justify-content:center; font-size:2rem;">
+              ${c.sampleEmoji}
+            </div>
+          `
+        }));
+        return {
+          title: `"${target.name}" rengi hangisi?`,
+          speakPrompt: target.name,
+          speakAnswer: target.name,
+          draggable: false,
+          renderPromptVisual: () => `
+            <div style="width:110px; height:110px; border-radius:26px; background:${target.hex}; border:4px solid #ffffff; box-shadow:0 6px 14px rgba(0,0,0,0.14);"></div>
+          `,
+          promptLabel: target.name,
+          choices
+        };
+      }
+
+      // Bölüm 8: Şekiller
+      if (levelId === 8) {
+        const target = SHAPES_DATA[Math.floor(Math.random() * SHAPES_DATA.length)];
+        const distractors = pickDistractors(SHAPES_DATA, target, 2);
+        const choices = shuffle([target, ...distractors]).map((s) => ({
+          label: s.name,
+          isCorrect: s.name === target.name,
+          renderVisual: () => `<div style="font-size:3.5rem;">${s.emoji}</div>`
+        }));
+        return {
+          title: `"${target.name}" şekli hangisi?`,
+          speakPrompt: target.name,
+          speakAnswer: target.name,
+          draggable: false,
+          renderPromptVisual: () => `<div style="font-size:4.2rem;">${target.emoji}</div>`,
+          promptLabel: target.name,
+          choices
+        };
+      }
+
+      // Bölüm 9: Yiyecekler
+      if (levelId === 9) {
+        const target = FOODS_DATA[Math.floor(Math.random() * FOODS_DATA.length)];
+        const distractors = pickDistractors(FOODS_DATA, target, 2);
+        const choices = shuffle([target, ...distractors]).map((f) => ({
+          label: f.name,
+          isCorrect: f.name === target.name,
+          renderVisual: () => `<div style="font-size:3.5rem;">${f.emoji}</div>`
+        }));
+        return {
+          title: `"${target.name}" hangisi?`,
+          speakPrompt: target.name,
+          speakAnswer: target.name,
+          draggable: true,
+          renderPromptVisual: () => `<div style="font-size:4.2rem;">${target.emoji}</div>`,
+          promptLabel: target.name,
+          choices
+        };
+      }
+
+      // Bölüm 10: Doğa ve Yaşam Alanları
+      const item = NATURE_DATA[Math.floor(Math.random() * NATURE_DATA.length)];
+      const allEmojis = { Balık: "🐟", Tavuk: "🐔", Kedi: "🐱", Kar: "❄️", Güneş: "☀️", Çiçek: "🌸", Ağaç: "🌳", Balina: "🐳", Roket: "🚀", Yıldız: "⭐", Şemsiye: "☂️", Deve: "🐪", Penguen: "🐧", Yunus: "🐬", Kuş: "🐦", Kaplumbağa: "🐢", İnek: "🐮" };
+      const choices = shuffle(item.opts).map((optName) => ({
+        label: optName,
+        isCorrect: optName === item.answer,
+        renderVisual: () => `<div style="font-size:3.4rem;">${allEmojis[optName] || "🌿"}</div>`
+      }));
+      return {
+        title: item.prompt,
+        speakPrompt: item.prompt,
+        speakAnswer: item.answer,
+        draggable: false,
+        renderPromptVisual: () => `<div style="font-size:4.2rem;">${item.pEmoji}</div>`,
+        promptLabel: "Doğayı keşfet",
+        choices
+      };
+    }
+
+    // =========================================================================
+    // 7. ARAYÜZ GÜNCELLEME VE CEVAP İŞLEME
+    // =========================================================================
+    function renderTopHud() {
+      document.getElementById("livesText").textContent = state.lives;
+      document.getElementById("heartsDisplay").textContent = "❤️".repeat(Math.max(0, state.lives)) || "💔";
+      document.getElementById("starsText").textContent = state.stars;
+
+      const chestMod = state.correctTotal % 10;
+      document.getElementById("chestCountText").textContent = `${chestMod}/10`;
+      document.getElementById("chestFill").style.width = `${(chestMod / 10) * 100}%`;
+
+      document.getElementById("soundToggleBtn").textContent = state.soundOn ? "🔊 Ses: Açık" : "🔇 Ses: Kapalı";
+
+      const trophiesEl = document.getElementById("trophiesRow");
+      if (state.trophies.length === 0) {
+        trophiesEl.textContent = "🏆 Ödüller: Her 10 doğruda sandık açılır!";
+      } else {
+        trophiesEl.textContent = `🏆 Ödüller (${state.trophies.length}): ${state.trophies.join(" ")}`;
+      }
+    }
+
+    function renderLevelsStrip() {
+      const strip = document.getElementById("levelsStrip");
+      strip.innerHTML = "";
+      LEVELS.forEach((lvl) => {
+        const isLocked = lvl.id > state.unlockedLevel;
+        const isActive = lvl.id === state.currentLevel;
+        const isDone = lvl.id < state.unlockedLevel;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `lvl-btn ${isLocked ? "locked" : ""} ${isActive ? "active" : ""} ${isDone ? "done" : ""}`;
+        btn.innerHTML = `
+          <span>${isLocked ? "🔒" : isDone ? "✅" : "⭐"} ${lvl.short}</span>
+          <span style="font-size:0.72rem; opacity:0.8;">${isLocked ? "Kilitli" : (state.levelProgress[lvl.id] || 0) + "/" + lvl.target}</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (isLocked) {
+            btn.classList.remove("shake");
+            void btn.offsetWidth;
+            btn.classList.add("shake");
+            playWrongSound();
+            showBanner("🔒 Bölüm Kilitli!", `Önce ${lvl.id - 1}. Bölümü tamamla.`, false);
+            return;
+          }
+          state.currentLevel = lvl.id;
+          saveState();
+          startQuestion();
+        });
+        strip.appendChild(btn);
+      });
+    }
+
+    function startQuestion() {
+      renderTopHud();
+      renderLevelsStrip();
+
+      const lvlObj = LEVELS.find((l) => l.id === state.currentLevel) || LEVELS[0];
+      const prog = state.levelProgress[lvlObj.id] || 0;
+
+      document.getElementById("levelTag").textContent = `Bölüm ${lvlObj.id} / 10 • ${lvlObj.title}`;
+      document.getElementById("subProgress").textContent = `Bölüm İlerlemesi: ${prog} / ${lvlObj.target}`;
+
+      currentQuestion = buildQuestionForLevel(lvlObj.id, prog, lvlObj.target);
+      document.getElementById("questionTitle").textContent = currentQuestion.title;
+      document.getElementById("promptVisual").innerHTML = currentQuestion.renderPromptVisual();
+      document.getElementById("promptLabel").textContent = currentQuestion.promptLabel;
+
+      const promptCard = document.getElementById("promptCard");
+      const hintBadge = document.getElementById("hintBadge");
+      promptCard.classList.toggle("draggable", Boolean(currentQuestion.draggable));
+      hintBadge.textContent = currentQuestion.draggable ? "Dokun veya sürükle" : "Doğru kartı seç";
+
+      const grid = document.getElementById("optionsGrid");
+      grid.innerHTML = "";
+
+      currentQuestion.choices.forEach((choice, idx) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "option-card";
+        card.dataset.index = idx;
+        card.innerHTML = `
+          ${choice.renderVisual()}
+          <div class="option-text">${choice.label}</div>
+        `;
+        card.addEventListener("click", () => handleChoice(choice, card));
+        grid.appendChild(card);
+      });
+
+      setupDragIfNeeded(promptCard);
+      speakTurkish(currentQuestion.speakPrompt);
+    }
+
+    function setupDragIfNeeded(promptCard) {
+      promptCard.onpointerdown = null;
+      if (!currentQuestion.draggable) {
+        promptCard.style.transform = "";
+        return;
+      }
+
+      promptCard.onpointerdown = (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let moved = false;
+
+        promptCard.setPointerCapture(e.pointerId);
+        promptCard.style.zIndex = "15";
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (Math.hypot(dx, dy) > 10) moved = true;
+          promptCard.style.transform = `translate(${dx}px, ${dy}px)`;
+
+          const cards = [...document.querySelectorAll(".option-card")];
+          cards.forEach((c) => {
+            const rect = c.getBoundingClientRect();
+            const inside = ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+            c.classList.toggle("drag-over", inside);
+          });
+        };
+
+        const onUp = (ev) => {
+          promptCard.releasePointerCapture(e.pointerId);
+          promptCard.removeEventListener("pointermove", onMove);
+          promptCard.removeEventListener("pointerup", onUp);
+          promptCard.style.transform = "";
+          promptCard.style.zIndex = "";
+
+          const cards = [...document.querySelectorAll(".option-card")];
+          let matchedCard = null;
+          cards.forEach((c) => {
+            const rect = c.getBoundingClientRect();
+            const inside = ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+            c.classList.remove("drag-over");
+            if (inside) matchedCard = c;
+          });
+
+          if (moved && matchedCard) {
+            const idx = Number(matchedCard.dataset.index);
+            handleChoice(currentQuestion.choices[idx], matchedCard);
+          }
+        };
+
+        promptCard.addEventListener("pointermove", onMove);
+        promptCard.addEventListener("pointerup", onUp);
+      };
+    }
+
+    let lockInput = false;
+    function handleChoice(choice, cardEl) {
+      if (lockInput) return;
+      lockInput = true;
+
+      if (choice.isCorrect) {
+        cardEl.classList.add("correct-flash");
+        playCorrectSound();
+        launchConfetti(28);
+
+        state.stars += 1;
+        state.correctTotal += 1;
+
+        const lvlId = state.currentLevel;
+        const lvlObj = LEVELS.find((l) => l.id === lvlId);
+        const nextProg = (state.levelProgress[lvlId] || 0) + 1;
+        state.levelProgress[lvlId] = nextProg;
+
+        let extraMsg = "";
+        let isBonus = false;
+
+        // Her 5 doğru cevapta +1 can (maksimum 5)
+        if (state.correctTotal % 5 === 0) {
+          isBonus = true;
+          if (state.lives < state.maxLives) {
+            state.lives += 1;
+            extraMsg = " • Harikasın! +1 Can Kazandın! ❤️";
+          } else {
+            extraMsg = " • Canların zaten dolu (5/5)! ❤️";
+          }
+        }
+
+        // Her 10 doğru cevapta altın ödül sandığı
+        if (state.correctTotal % 10 === 0) {
+          isBonus = true;
+          const trophy = TROPHY_POOL[(state.trophies.length) % TROPHY_POOL.length];
+          state.trophies.push(trophy);
+          extraMsg += ` • Altın Sandık Açıldı: ${trophy}!`;
+        }
+
+        saveState();
+        renderTopHud();
+
+        showBanner(`AFERİN! ${choice.label.toUpperCase()}! 🎉`, `+1 Yıldız${extraMsg}`, isBonus);
+        speakTurkish(choice.label);
+
+        setTimeout(() => {
+          lockInput = false;
+          if (nextProg >= lvlObj.target) {
+            completeLevel(lvlObj);
+          } else {
+            startQuestion();
+          }
+        }, 1250);
+      } else {
+        cardEl.classList.add("wrong-flash");
+        playWrongSound();
+        state.lives = Math.max(0, state.lives - 1);
+        saveState();
+        renderTopHud();
+
+        if (state.lives <= 0) {
+          setTimeout(() => {
+            lockInput = false;
+            openModal(
+              "🌟",
+              "Tekrar Deneyelim mi?",
+              "Canların bitti ama her zaman yeniden başlayabilirsin!",
+              "Yeniden Oyna",
+              () => {
+                state.lives = 3;
+                state.levelProgress[state.currentLevel] = 0;
+                saveState();
+                closeModal();
+                startQuestion();
+              }
+            );
+          }, 500);
+        } else {
+          showBanner("Tekrar Dene! 🙂", "Bir can azaldı, dikkatlice bak.", false);
+          setTimeout(() => {
+            cardEl.classList.remove("wrong-flash");
+            lockInput = false;
+          }, 650);
+        }
+      }
+    }
+
+    function completeLevel(lvlObj) {
+      launchConfetti(45);
+      playBonusSound();
+
+      if (lvlObj.id < LEVELS.length) {
+        if (state.unlockedLevel < lvlObj.id + 1) {
+          state.unlockedLevel = lvlObj.id + 1;
+        }
+        saveState();
+        renderLevelsStrip();
+
+        openModal(
+          "🎉",
+          `${lvlObj.id}. Bölüm Tamamlandı!`,
+          `Harika iş çıkardın! ${lvlObj.id + 1}. Bölümün kilidi açıldı.`,
+          `${lvlObj.id + 1}. Bölüme Geç`,
+          () => {
+            state.currentLevel = lvlObj.id + 1;
+            if (!state.levelProgress[state.currentLevel]) {
+              state.levelProgress[state.currentLevel] = 0;
+            }
+            saveState();
+            closeModal();
+            startQuestion();
+          }
+        );
+      } else {
+        saveState();
+        openModal(
+          "👑",
+          "Tüm 10 Bölümü Bitirdin!",
+          "Sen gerçek bir Minik Kaşifsin! Dilediğin bölümü tekrar oynayabilirsin.",
+          "1. Bölümden Başla",
+          () => {
+            state.currentLevel = 1;
+            saveState();
+            closeModal();
+            startQuestion();
+          }
+        );
+      }
+    }
+
+    function openModal(emoji, title, desc, btnText, onAction) {
+      document.getElementById("modalEmoji").textContent = emoji;
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalDesc").textContent = desc;
+      const btn = document.getElementById("modalActionBtn");
+      btn.textContent = btnText;
+      btn.onclick = onAction;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    // =========================================================================
+    // 8. KONTROL BUTONLARI
+    // =========================================================================
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      renderTopHud();
+      if (state.soundOn && lastSpokenText) speakTurkish(lastSpokenText);
+    });
+
+    document.getElementById("speakBtn").addEventListener("click", () => {
+      if (lastSpokenText) speakTurkish(lastSpokenText);
+    });
+
+    document.getElementById("restartLevelBtn").addEventListener("click", () => {
+      state.levelProgress[state.currentLevel] = 0;
+      if (state.lives < 3) state.lives = 3;
+      saveState();
+      startQuestion();
+    });
+
+    document.getElementById("resetSaveBtn").addEventListener("click", () => {
+      state = defaultState();
+      saveState();
+      startQuestion();
+      showBanner("İlerleme Sıfırlandı", "1. Bölümden yeniden başlayabilirsin.", false);
+    });
+
+    // Başlat
+    startQuestion();
+  </script>
+</body>
+</html>
